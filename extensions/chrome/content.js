@@ -1,0 +1,202 @@
+/**
+ * Review Reply AI - Content Script
+ * Detects GBP review cards and injects "AI Reply" buttons.
+ */
+
+(function () {
+  'use strict';
+
+  const BUTTON_CLASS = 'rrai-ai-reply-btn';
+  const PROCESSED_ATTR = 'data-rrai-processed';
+
+  // ── Selectors for GBP review pages ──
+  // business.google.com uses different DOM than Maps; we try multiple selectors.
+  const REVIEW_CARD_SELECTORS = [
+    // business.google.com review management
+    '[data-review-id]',
+    '.review-card',
+    // Google Maps "manage reviews" panel
+    'div[data-attrid="review"]',
+    'div[jscontroller] div[data-review-id]',
+    // Generic fallback – cards that contain star ratings and review body
+    '.goog-inline-block[role="listitem"]',
+    // Newer Maps UI
+    'div[data-expandable-section]',
+    'div.fontBodyMedium[tabindex="-1"]',
+  ];
+
+  const REPLY_BUTTON_SELECTORS = [
+    'button[aria-label*="Reply"]',
+    'button[aria-label*="reply"]',
+    'button[aria-label*="返信"]',
+    'a[aria-label*="Reply"]',
+    'span[role="button"]',
+  ];
+
+  // ── Helpers ──
+
+  function getStarRating(card) {
+    // aria-label like "Rated 4.0 out of 5"
+    const ariaEl = card.querySelector('[aria-label*="out of"]') ||
+                   card.querySelector('[aria-label*="星"]') ||
+                   card.querySelector('[role="img"][aria-label]');
+    if (ariaEl) {
+      const match = ariaEl.getAttribute('aria-label').match(/(\d(?:\.\d)?)/);
+      if (match) return parseFloat(match[1]);
+    }
+    // Count filled star icons
+    const stars = card.querySelectorAll('img[src*="star"], svg.star-filled, span.star-fill');
+    if (stars.length > 0) return stars.length;
+    return null;
+  }
+
+  function getReviewText(card) {
+    // Try data attribute first
+    const body = card.querySelector('.review-text, [data-review-body], .review-full-text, .MyEned');
+    if (body) return body.textContent.trim();
+    // Fallback: longest paragraph-like element
+    const paragraphs = [...card.querySelectorAll('span, div')]
+      .filter(el => el.children.length === 0 && el.textContent.trim().length > 20)
+      .sort((a, b) => b.textContent.length - a.textContent.length);
+    return paragraphs.length > 0 ? paragraphs[0].textContent.trim() : '';
+  }
+
+  function getReviewerName(card) {
+    const nameEl = card.querySelector('[data-reviewer-name], .reviewer-name, .d4r55, a[href*="/contrib/"]');
+    return nameEl ? nameEl.textContent.trim() : '';
+  }
+
+  function getBusinessName() {
+    // business.google.com – title often contains business name
+    const titleEl = document.querySelector('[data-business-name], .business-name, h1');
+    if (titleEl) return titleEl.textContent.trim();
+    // URL-based extraction
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) return ogTitle.content;
+    return document.title.replace(/ - Google.*$/, '').trim();
+  }
+
+  function detectLanguage(text) {
+    if (!text) return 'en';
+    // Simple heuristic: Japanese / Korean / Chinese chars
+    if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(text)) return 'ja';
+    if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+    if (/[\u0E00-\u0E7F]/.test(text)) return 'th';
+    if (/[àâäéèêëïîôùûüÿçœæ]/i.test(text)) return 'fr';
+    if (/[äöüß]/i.test(text)) return 'de';
+    if (/[áéíóúñ¿¡]/i.test(text)) return 'es';
+    return 'en';
+  }
+
+  // ── Button injection ──
+
+  function createAIReplyButton(reviewData) {
+    const btn = document.createElement('button');
+    btn.className = BUTTON_CLASS;
+    btn.textContent = 'AI Reply ✨';
+    btn.title = 'Generate AI reply with Review Reply AI';
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // Store review data for popup
+      chrome.storage.local.set({ currentReview: reviewData }, () => {
+        // Send message to background to trigger generation
+        chrome.runtime.sendMessage({
+          type: 'GENERATE_REPLY',
+          payload: reviewData,
+        });
+      });
+    });
+
+    return btn;
+  }
+
+  function processReviewCard(card) {
+    if (card.getAttribute(PROCESSED_ATTR)) return;
+    card.setAttribute(PROCESSED_ATTR, 'true');
+
+    const reviewText = getReviewText(card);
+    if (!reviewText) return; // Skip cards without review text
+
+    const reviewData = {
+      review: reviewText,
+      rating: getStarRating(card),
+      reviewerName: getReviewerName(card),
+      businessName: getBusinessName(),
+      language: detectLanguage(reviewText),
+      industry: '', // Auto-detect later
+    };
+
+    const btn = createAIReplyButton(reviewData);
+
+    // Try to insert near the native Reply button
+    let inserted = false;
+    for (const sel of REPLY_BUTTON_SELECTORS) {
+      const replyBtn = card.querySelector(sel);
+      if (replyBtn) {
+        replyBtn.parentElement.insertBefore(btn, replyBtn.nextSibling);
+        inserted = true;
+        break;
+      }
+    }
+
+    // Fallback: append to card
+    if (!inserted) {
+      const container = document.createElement('div');
+      container.className = 'rrai-btn-container';
+      container.appendChild(btn);
+      card.appendChild(container);
+    }
+  }
+
+  function scanForReviews() {
+    for (const selector of REVIEW_CARD_SELECTORS) {
+      const cards = document.querySelectorAll(selector);
+      cards.forEach(processReviewCard);
+    }
+  }
+
+  // ── MutationObserver for dynamic content ──
+
+  const observer = new MutationObserver((mutations) => {
+    let shouldScan = false;
+    for (const mutation of mutations) {
+      if (mutation.addedNodes.length > 0) {
+        shouldScan = true;
+        break;
+      }
+    }
+    if (shouldScan) {
+      // Debounce scanning
+      clearTimeout(observer._timer);
+      observer._timer = setTimeout(scanForReviews, 500);
+    }
+  });
+
+  // ── Listen for messages from popup/background ──
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === 'GET_REVIEW_DATA') {
+      chrome.storage.local.get('currentReview', (data) => {
+        sendResponse(data.currentReview || null);
+      });
+      return true;
+    }
+  });
+
+  // ── Init ──
+  function init() {
+    scanForReviews();
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

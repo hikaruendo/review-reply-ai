@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Reply AI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img src="icons/icon-48.png" alt="Review Reply AI" width="24" height="24">
+        <span class="logo-text">Review Reply AI</span>
+      </div>
+    </header>
+
+    <!-- Review being replied to -->
+    <div id="review-section" class="review-section hidden">
+      <div class="review-meta">
+        <span id="reviewer-name" class="reviewer-name"></span>
+        <span id="star-rating" class="star-rating"></span>
+      </div>
+      <p id="review-text" class="review-text"></p>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>Generating AI replies…</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-state" class="error-state hidden">
+      <p id="error-message" class="error-message"></p>
+      <button id="retry-btn" class="btn btn-retry">Retry</button>
+    </div>
+
+    <!-- Limit reached -->
+    <div id="limit-state" class="limit-state hidden">
+      <div class="limit-icon">🔒</div>
+      <h3>Free Limit Reached</h3>
+      <p id="limit-message"></p>
+      <a href="https://review-reply.kando1.com/pricing" target="_blank" class="btn btn-upgrade">
+        Upgrade to Pro →
+      </a>
+    </div>
+
+    <!-- Empty state (no review selected) -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">💬</div>
+      <h3>No Review Selected</h3>
+      <p>Click the <strong>"AI Reply ✨"</strong> button on a Google Business Profile review to generate replies.</p>
+    </div>
+
+    <!-- Reply cards -->
+    <div id="replies-section" class="replies-section hidden">
+      <div class="reply-card" data-tone="professional">
+        <div class="reply-header">
+          <span class="tone-badge professional">💼 Professional</span>
+          <button class="btn-copy" data-index="0" title="Copy to clipboard">📋 Copy</button>
+        </div>
+        <p class="reply-text" id="reply-professional"></p>
+      </div>
+
+      <div class="reply-card" data-tone="friendly">
+        <div class="reply-header">
+          <span class="tone-badge friendly">😊 Friendly</span>
+          <button class="btn-copy" data-index="1" title="Copy to clipboard">📋 Copy</button>
+        </div>
+        <p class="reply-text" id="reply-friendly"></p>
+      </div>
+
+      <div class="reply-card" data-tone="empathetic">
+        <div class="reply-header">
+          <span class="tone-badge empathetic">💙 Empathetic</span>
+          <button class="btn-copy" data-index="2" title="Copy to clipboard">📋 Copy</button>
+        </div>
+        <p class="reply-text" id="reply-empathetic"></p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span id="usage-text" class="usage-text">Loading…</span>
+      <a href="https://review-reply.kando1.com" target="_blank" class="footer-link">review-reply.kando1.com</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

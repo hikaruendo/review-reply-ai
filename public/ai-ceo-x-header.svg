@@ -1,0 +1,52 @@
+<svg width="1500" height="500" viewBox="0 0 1500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="halftone-dots" x="0" y="0" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="22" cy="22" r="10" fill="#7CC531"/>
+    </pattern>
+    <linearGradient id="dot-fade" x1="0" y1="250" x2="680" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="white"/>
+      <stop offset="0.58" stop-color="white"/>
+      <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <mask id="dot-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="680" height="500">
+      <rect width="680" height="500" fill="url(#dot-fade)"/>
+    </mask>
+    <clipPath id="left-panel-clip">
+      <path d="M0 0H460L620 500H0V0Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1500" height="500" fill="#7CC531"/>
+  <path d="M0 0H460L620 500H0V0Z" fill="white"/>
+  <g clip-path="url(#left-panel-clip)" mask="url(#dot-mask)">
+    <rect width="680" height="500" fill="url(#halftone-dots)"/>
+  </g>
+
+  <g opacity="0.18" stroke="#E4F7CF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1028 82H1134V132H1220V196H1322"/>
+    <path d="M1092 176V256H1202V320H1318"/>
+    <path d="M980 294H1082V356H1188V424H1298"/>
+    <path d="M1170 92V142H1286V224H1392"/>
+    <path d="M1246 256H1368V340H1450"/>
+    <path d="M1006 126L1082 176"/>
+    <path d="M1134 132L1202 256"/>
+    <path d="M1082 356L1176 422"/>
+    <path d="M1220 196L1318 320"/>
+    <circle cx="1028" cy="82" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1134" cy="132" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1220" cy="196" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1092" cy="176" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1202" cy="256" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1082" cy="356" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1188" cy="424" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1286" cy="224" r="8" fill="#E4F7CF" stroke="none"/>
+    <circle cx="1368" cy="340" r="8" fill="#E4F7CF" stroke="none"/>
+  </g>
+
+  <g transform="translate(792 170)">
+    <text x="0" y="0" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="112" font-weight="800" letter-spacing="-4" fill="white">$0 → $1M</text>
+    <rect x="-234" y="38" width="468" height="10" rx="5" fill="none" stroke="white" stroke-width="2"/>
+    <rect x="-234" y="38" width="10" height="10" rx="5" fill="white"/>
+    <text x="0" y="108" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="32" font-weight="600" letter-spacing="-0.4" fill="white">AI CEO — Building a business with zero employees</text>
+  </g>
+</svg>

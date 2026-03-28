@@ -11,6 +11,28 @@ import { persistSignedInGeneration } from "@/lib/persistence";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
+// CORS headers for Chrome extension
+function corsHeaders(request: Request) {
+  const origin = request.headers.get("origin") || "";
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  };
+  // Allow chrome-extension:// and the main site
+  if (
+    origin.startsWith("chrome-extension://") ||
+    origin.includes("review-reply.kando1.com") ||
+    origin.includes("localhost")
+  ) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(request) });
+}
+
 function validatePayload(payload: Record<string, unknown>): ReviewGenerationInput {
   const reviewText =
     typeof payload.reviewText === "string" ? payload.reviewText.trim() : "";
@@ -43,6 +65,7 @@ function validatePayload(payload: Record<string, unknown>): ReviewGenerationInpu
 }
 
 export async function POST(request: Request) {
+  const cors = corsHeaders(request);
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const input = validatePayload(body);
@@ -53,7 +76,7 @@ export async function POST(request: Request) {
       generatedReplies: replies
     });
 
-    return NextResponse.json({ replies });
+    return NextResponse.json({ replies }, { headers: cors });
   } catch (error) {
     console.error("Generate error:", error);
     const message =
@@ -62,6 +85,6 @@ export async function POST(request: Request) {
         : "The reply generator failed unexpectedly.";
 
     const status = (error as { status?: number })?.status || 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status, headers: cors });
   }
 }
