@@ -1,5 +1,5 @@
 export const APP_NAME = "AI Review Reply Generator";
-export const GUEST_GENERATION_LIMIT = 5;
+export const GUEST_GENERATION_LIMIT = 10;
 export const GUEST_USAGE_STORAGE_KEY = "review-reply-ai-guest-usage";
 export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6";
 

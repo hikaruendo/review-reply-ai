@@ -4,7 +4,7 @@
  */
 
 const API_ENDPOINT = 'https://review-reply.kando1.com/api/generate';
-const FREE_LIMIT = 50; // Testing: raised from 5
+const FREE_LIMIT = 10;
 
 // ── Usage tracking ──
 
