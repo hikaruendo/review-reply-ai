@@ -272,7 +272,12 @@
   }
 
   function processReviewCard(card) {
-    if (card.getAttribute(PROCESSED_ATTR)) return;
+    // If card was processed but button is gone (e.g. Google Translate rebuilt DOM), re-inject
+    if (card.getAttribute(PROCESSED_ATTR)) {
+      if (card.querySelector('.' + BUTTON_CLASS)) return; // button still there
+      // Button was removed — clear flag and re-process
+      card.removeAttribute(PROCESSED_ATTR);
+    }
     card.setAttribute(PROCESSED_ATTR, 'true');
 
     const reviewText = getReviewText(card);
