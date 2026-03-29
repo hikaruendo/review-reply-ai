@@ -141,11 +141,14 @@
 
     const btn = createAIReplyButton(reviewData);
 
+    // Check if button already exists in this card
+    if (card.querySelector('.' + BUTTON_CLASS)) return;
+
     // Try to insert near the native Reply button
     let inserted = false;
     for (const sel of REPLY_BUTTON_SELECTORS) {
       const replyBtn = card.querySelector(sel);
-      if (replyBtn) {
+      if (replyBtn && !replyBtn.closest('.' + BUTTON_CLASS)) {
         replyBtn.parentElement.insertBefore(btn, replyBtn.nextSibling);
         inserted = true;
         break;
