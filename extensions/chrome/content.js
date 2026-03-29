@@ -110,8 +110,8 @@
       e.preventDefault();
       e.stopPropagation();
 
-      // Store review data for popup
-      chrome.storage.local.set({ currentReview: reviewData }, () => {
+      // Clear old result and store new review data for popup
+      chrome.storage.local.set({ currentReview: reviewData, lastResult: null }, () => {
         // Send message to background to trigger generation
         chrome.runtime.sendMessage({
           type: 'GENERATE_REPLY',

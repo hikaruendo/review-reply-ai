@@ -54,9 +54,12 @@
 
   function showReplies(result) {
     const toneMap = {
-      professional: els.replyProfessional,
-      friendly: els.replyFriendly,
-      empathetic: els.replyEmpathetic,
+      'Professional': els.replyProfessional,
+      'Friendly': els.replyFriendly,
+      'Empathetic': els.replyEmpathetic,
+      'professional': els.replyProfessional,
+      'friendly': els.replyFriendly,
+      'empathetic': els.replyEmpathetic,
     };
 
     result.replies.forEach((r) => {
@@ -181,24 +184,8 @@
 
     if (data.currentReview) {
       const reviewData = data.currentReview;
-      showReview(reviewData);
-
-      // Check if we already have a result
-      if (data.lastResult && data.lastResult.reviewData &&
-          data.lastResult.reviewData.review === reviewData.review) {
-        // Show existing result
-        if (data.lastResult.error === 'limit_reached') {
-          showLimitReached(data.lastResult.message, data.lastResult.usage);
-        } else if (data.lastResult.success) {
-          showReplies(data.lastResult);
-        } else {
-          // Generate fresh
-          triggerGeneration(reviewData);
-        }
-      } else {
-        // Generate new replies
-        triggerGeneration(reviewData);
-      }
+      // Always trigger fresh generation on popup open
+      triggerGeneration(reviewData);
     } else {
       showOnly('emptyState');
     }
