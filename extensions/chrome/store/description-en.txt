@@ -1,0 +1,33 @@
+Review Reply AI — Respond to Google Reviews in One Click
+
+Tired of staring at customer reviews, struggling to write the perfect reply? Review Reply AI adds an "AI Reply" button next to every review on Google Maps and Google Business Profile. Click it, and get 3 natural, professional reply suggestions instantly.
+
+✨ KEY FEATURES
+
+• One-Click Replies — Click the AI Reply button on any Google review to generate 3 unique reply options
+• No Fabrication — Replies reference the actual review content. No made-up details, no hallucinated facts
+• Not Template-y — Each reply sounds natural and human, not like a copy-paste template
+• Multi-Language — Automatically replies in the same language as the review (English, Japanese, Spanish, French, and more)
+• Industry-Aware — Auto-detects your business type (restaurant, hotel, clinic, etc.) and tailors the tone accordingly
+• Copy & Paste — One click to copy any reply, then paste it directly into the response box
+
+🎯 HOW IT WORKS
+
+1. Open Google Maps or Google Business Profile
+2. Find a customer review
+3. Click the "AI Reply" button that appears next to it
+4. Choose from 3 generated replies
+5. Copy and paste — done!
+
+💰 PRICING
+
+• Free: 10 replies per month — no credit card required
+• Pro: $19/month — unlimited replies for businesses that need to respond at scale
+
+🔒 PRIVACY
+
+We only read the review text you click on. No browsing data is collected, no personal information is stored. Your reviews stay yours.
+
+Privacy Policy: https://review-reply.kando1.com/en/privacy
+
+Built by kando1 LLC — https://kando1.com

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1400">
+<title>Review Reply AI — Promo Tile</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    width: 1400px;
+    height: 560px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .tile {
+    width: 1400px;
+    height: 560px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle background pattern */
+  .tile::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(83, 144, 217, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .tile::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: 10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(232, 93, 117, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .left {
+    flex: 1;
+    z-index: 1;
+    max-width: 600px;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .logo-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #5390d9, #48bfe3);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(83, 144, 217, 0.4);
+  }
+
+  .logo-text {
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: #48bfe3;
+  }
+
+  h1 {
+    font-size: 44px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: #48bfe3;
+  }
+
+  .subtitle {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.5;
+    margin-bottom: 32px;
+  }
+
+  .badges {
+    display: flex;
+    gap: 12px;
+  }
+
+  .badge {
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .badge-primary {
+    background: linear-gradient(135deg, #5390d9, #48bfe3);
+    color: white;
+  }
+
+  .badge-outline {
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* Right side: mock review card */
+  .right {
+    z-index: 1;
+    width: 520px;
+    flex-shrink: 0;
+  }
+
+  .review-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    position: relative;
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #666;
+    font-weight: 600;
+  }
+
+  .reviewer-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .stars {
+    color: #fbbc04;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+
+  .review-text {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .ai-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #5390d9, #48bfe3);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+
+  .divider {
+    height: 1px;
+    background: #eee;
+    margin-bottom: 16px;
+  }
+
+  .reply-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5390d9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .reply-option {
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .reply-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #5390d9;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .reply-text {
+    font-size: 12.5px;
+    color: #444;
+    line-height: 1.45;
+  }
+
+  .copy-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    color: #5390d9;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="tile">
+
+  <div class="left">
+    <div class="logo-row">
+      <div class="logo-icon">✦</div>
+      <div class="logo-text">Review Reply <span>AI</span></div>
+    </div>
+    <h1>Reply to Reviews<br>in <em>One Click</em></h1>
+    <p class="subtitle">
+      3 natural, professional replies generated instantly.<br>
+      Works on Google Maps & Business Profile.
+    </p>
+    <div class="badges">
+      <div class="badge badge-primary">10 Free / Month</div>
+      <div class="badge badge-outline">Multi-Language</div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="review-card">
+      <div class="review-header">
+        <div class="avatar">S</div>
+        <div>
+          <div class="reviewer-name">Sarah M.</div>
+          <div class="stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="review-text">
+        Amazing food and wonderful atmosphere! The staff was incredibly friendly and the pasta was the best I've ever had.
+      </div>
+      <div class="ai-button">✦ AI Reply</div>
+
+      <div class="divider"></div>
+      <div class="reply-label">AI-Generated Replies</div>
+
+      <div class="reply-option">
+        <div class="reply-num">1</div>
+        <div class="reply-text">Thank you so much, Sarah! We're thrilled you enjoyed the pasta — it's our chef's pride. Hope to welcome you back soon!</div>
+        <div class="copy-btn">📋</div>
+      </div>
+      <div class="reply-option">
+        <div class="reply-num">2</div>
+        <div class="reply-text">What a kind review! Our team loves hearing this. The atmosphere is something we work hard on — glad it showed!</div>
+        <div class="copy-btn">📋</div>
+      </div>
+      <div class="reply-option">
+        <div class="reply-num">3</div>
+        <div class="reply-text">Thanks for the 5 stars, Sarah! We'll pass your compliments to the kitchen. See you next time!</div>
+        <div class="copy-btn">📋</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
