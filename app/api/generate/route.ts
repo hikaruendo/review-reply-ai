@@ -40,8 +40,8 @@ function validatePayload(payload: Record<string, unknown>): ReviewGenerationInpu
   const tone = typeof payload.tone === "string" ? payload.tone : "";
   const starRating = Number(payload.starRating);
 
-  if (reviewText.length < 10) {
-    throw new Error("Review text should be at least 10 characters.");
+  if (reviewText.length < 3) {
+    throw new Error("Review text should be at least 3 characters.");
   }
 
   if (!isIndustry(industry)) {
