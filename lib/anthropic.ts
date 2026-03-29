@@ -163,7 +163,7 @@ export async function generateReviewReplies(input: ReviewGenerationInput) {
     max_tokens: 900,
     temperature: 0.7,
     system:
-      "You write concise, natural review replies for local businesses. Return JSON only and never wrap it in markdown.",
+      "You write SHORT, natural review replies for local businesses. Sound like a real busy shop owner, NOT an AI. NEVER use stiff corporate phrases. For Japanese: BANNED words = 心より、誠に、スタッフ一同、ご愛顧、精進、尽力、何よりの喜び、賜りますよう. For English: BANNED = we'd love to, we truly appreciate, it means the world, your kind words, top-notch, we strive to, exceptional service. Keep replies 2-4 sentences. Return JSON only, no markdown.",
     messages: [
       {
         role: "user",
