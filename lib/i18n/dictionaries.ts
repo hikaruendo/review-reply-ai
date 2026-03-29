@@ -110,10 +110,10 @@ export type Dictionary = {
 export const dictionaries: Record<Locale, Dictionary> = {
   ja: {
     hero: {
-      badge: "10業種対応",
+      badge: "Powered by Claude Sonnet 4.6",
       headline: "口コミ返信、もう悩まない。AIが数秒で作成します。",
       description:
-        "歯科医院・レストラン・美容院・ホテルなど10業種に対応。口コミを貼り付けるだけで、すぐに使える返信案をAIが生成します。",
+        "歯科医院・レストラン・美容院・ホテルなど10業種に対応。口コミを貼り付けるだけで、Anthropic Claude Sonnet 4.6が自然な返信案を生成します。",
       ctaPrimary: "無料で試す — サインアップ不要",
       ctaSecondary: "料金を見る",
     },
@@ -164,9 +164,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       sectionLabel: "01",
       step1Title: "各口コミに合わせた入力",
       step1Description: "口コミ本文、業種、星評価、トーンが各生成をガイドします。",
-      step2Title: "Claudeが生成する返信バリエーション",
+      step2Title: "Claude Sonnet 4.6が生成する返信バリエーション",
       step2Description:
-        "Anthropic提供のルートから3つの返信パターンが返され、チームは最適なものを素早く選べます。",
+        "Anthropicの最新モデル Claude Sonnet 4.6 が3つの返信パターンを生成。テンプレ感ゼロ、捏造ゼロ。",
       step3Title: "サインアップを促すゲストモード",
       step3Description:
         "ローカルの月次使用量追跡により、フェーズ0 MVPは摩擦なく、次の変換ステップを設定します。",
@@ -214,10 +214,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
   },
   en: {
     hero: {
-      badge: "10 industries supported",
+      badge: "Powered by Claude Sonnet 4.6",
       headline: "Stop struggling with review replies. AI writes them in seconds.",
       description:
-        "Dental clinics, restaurants, salons, hotels, and more. Paste a review and get three professional reply options instantly.",
+        "Dental clinics, restaurants, salons, hotels, and more. Paste a review and Anthropic's Claude Sonnet 4.6 generates three natural, non-template reply options instantly.",
       ctaPrimary: "Try Free — No signup required",
       ctaSecondary: "See pricing",
     },
@@ -268,9 +268,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       sectionLabel: "01",
       step1Title: "Tailored input for each review",
       step1Description: "Review text, industry, star rating, and tone guide every generation.",
-      step2Title: "Claude-generated reply variants",
+      step2Title: "Claude Sonnet 4.6 reply variants",
       step2Description:
-        "Three response patterns come back from an Anthropic-powered route so teams can pick the strongest one fast.",
+        "Anthropic's latest Claude Sonnet 4.6 generates three reply patterns. Zero templates, zero hallucinated facts.",
       step3Title: "Guest mode that still nudges signup",
       step3Description:
         "Local monthly usage tracking keeps the Phase 0 MVP frictionless while setting up the next conversion step.",
