@@ -23,6 +23,14 @@
     // Newer Maps UI
     'div[data-expandable-section]',
     'div.fontBodyMedium[tabindex="-1"]',
+    // Google Search "クチコミに返信" dialog — review items inside the panel
+    'div[data-review-id][jscontroller]',
+    'div[jscontroller] div[data-star-rating]',
+    // Google Search review reply panel — each review block
+    'c-wiz[data-review-id]',
+    // Google Search Business Panel — review cards in popup
+    'div[jsname] div[data-encoded-review-id]',
+    'div[data-review-source]',
   ];
 
   const REPLY_BUTTON_SELECTORS = [
@@ -31,6 +39,8 @@
     'button[aria-label*="返信"]',
     'a[aria-label*="Reply"]',
     'span[role="button"]',
+    // Google Search reply dialog buttons
+    'button[jsname]',
   ];
 
   // ── Helpers ──
@@ -152,10 +162,32 @@
   }
 
   function scanForReviews() {
+    // Method 1: Try known selectors
     for (const selector of REVIEW_CARD_SELECTORS) {
-      const cards = document.querySelectorAll(selector);
-      cards.forEach(processReviewCard);
+      try {
+        const cards = document.querySelectorAll(selector);
+        cards.forEach(processReviewCard);
+      } catch (e) { /* invalid selector in some contexts */ }
     }
+
+    // Method 2: Heuristic — find any container with star rating + text near a reply/返信 button
+    // This handles Google Search review popups
+    const replyButtons = document.querySelectorAll(
+      'button[aria-label*="返信"], button[aria-label*="Reply"], button:not([class])');
+    replyButtons.forEach(btn => {
+      if (btn.textContent.trim() !== '返信' && btn.textContent.trim() !== 'Reply') return;
+      // Walk up to find a container that has stars + review text
+      let container = btn.closest('[jscontroller]') || btn.parentElement?.parentElement?.parentElement;
+      if (!container || container.getAttribute(PROCESSED_ATTR)) return;
+      // Check if there's star rating nearby
+      const hasStars = container.querySelector('[aria-label*="星"], [aria-label*="star"], [aria-label*="out of"], img[src*="star"]');
+      if (!hasStars) {
+        // Try wider parent
+        container = container.parentElement;
+        if (!container || container.getAttribute(PROCESSED_ATTR)) return;
+      }
+      processReviewCard(container);
+    });
   }
 
   // ── MutationObserver for dynamic content ──

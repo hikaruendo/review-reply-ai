@@ -10,7 +10,7 @@
   ],
   "host_permissions": [
     "*://business.google.com/*",
-    "*://www.google.com/maps/*",
+    "*://www.google.com/*",
     "https://review-reply.kando1.com/*"
   ],
   "background": {
@@ -20,7 +20,7 @@
     {
       "matches": [
         "*://business.google.com/*",
-        "*://www.google.com/maps/*"
+        "*://www.google.com/*"
       ],
       "js": ["content.js"],
       "css": ["content.css"],
