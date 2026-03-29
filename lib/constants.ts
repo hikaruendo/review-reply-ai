@@ -14,6 +14,7 @@ export const INDUSTRIES = [
   "Fitness Gym",
   "Auto Repair",
   "Pet Grooming",
+  "General",
 ] as const;
 
 export const TONES = ["Professional", "Friendly", "Empathetic"] as const;

@@ -26,6 +26,7 @@ const INDUSTRY_LABELS: Record<Industry, Record<Locale, string>> = {
   "Fitness Gym": { ja: "フィットネスジム", en: "Fitness Gym" },
   "Auto Repair": { ja: "自動車整備", en: "Auto Repair" },
   "Pet Grooming": { ja: "ペットサロン", en: "Pet Grooming" },
+  General: { ja: "その他", en: "General / Other" },
 };
 
 const TONE_LABELS: Record<ReplyTone, Record<Locale, string>> = {

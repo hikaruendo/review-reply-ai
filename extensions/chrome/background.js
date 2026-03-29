@@ -57,7 +57,7 @@ async function generateReplies(reviewData) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         reviewText: reviewData.review,
-        industry: reviewData.industry || 'Restaurant',
+        industry: reviewData.industry || 'General',
         tone: 'Professional',
         starRating: reviewData.rating || 3,
       }),

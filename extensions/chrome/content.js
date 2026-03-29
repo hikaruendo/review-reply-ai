@@ -86,6 +86,33 @@
     return document.title.replace(/ - Google.*$/, '').trim();
   }
 
+  function detectIndustry() {
+    // Try to find Google's business category text on the page
+    const categoryEls = document.querySelectorAll(
+      'button[jsaction*="category"], span.fontBodyMedium, span[jstcache], .LrzXr, .mgr77e, .YhemCb, .ZQ6we'
+    );
+    const text = [...categoryEls].map(e => e.textContent.toLowerCase()).join(' ');
+
+    const mapping = {
+      'dental': 'Dental', '歯科': 'Dental', '歯医者': 'Dental', 'dentist': 'Dental',
+      'restaurant': 'Restaurant', 'レストラン': 'Restaurant', '飲食': 'Restaurant',
+      'cafe': 'Restaurant', 'カフェ': 'Restaurant', 'ラーメン': 'Restaurant',
+      'salon': 'Salon', 'サロン': 'Salon', '美容': 'Salon', 'hair': 'Salon', 'barber': 'Salon',
+      'hotel': 'Hotel', 'ホテル': 'Hotel', '旅館': 'Hotel', 'inn': 'Hotel',
+      'chiropractic': 'Chiropractic', '整体': 'Chiropractic', 'chiropractor': 'Chiropractic',
+      'clinic': 'Medical Clinic', 'クリニック': 'Medical Clinic', '病院': 'Medical Clinic', 'medical': 'Medical Clinic',
+      'real estate': 'Real Estate', '不動産': 'Real Estate',
+      'gym': 'Fitness Gym', 'fitness': 'Fitness Gym', 'ジム': 'Fitness Gym',
+      'auto repair': 'Auto Repair', '自動車': 'Auto Repair', 'mechanic': 'Auto Repair',
+      'pet': 'Pet Grooming', 'ペット': 'Pet Grooming', 'grooming': 'Pet Grooming',
+    };
+
+    for (const [keyword, industry] of Object.entries(mapping)) {
+      if (text.includes(keyword)) return industry;
+    }
+    return 'General';
+  }
+
   function detectLanguage(text) {
     if (!text) return 'en';
     // Simple heuristic: Japanese / Korean / Chinese chars
@@ -136,7 +163,7 @@
       reviewerName: getReviewerName(card),
       businessName: getBusinessName(),
       language: detectLanguage(reviewText),
-      industry: '', // Auto-detect later
+      industry: detectIndustry(),
     };
 
     const btn = createAIReplyButton(reviewData);
