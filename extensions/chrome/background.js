@@ -131,11 +131,4 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-// Open popup when AI Reply button is clicked
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg.type === 'GENERATE_REPLY' && sender.tab) {
-    chrome.action.openPopup().catch(() => {
-      // openPopup may not be available in all contexts; user can click the icon
-    });
-  }
-});
+// Note: popup is still available via toolbar icon, but AI Reply button now uses inline panel

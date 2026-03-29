@@ -127,6 +127,132 @@
 
   // ── Button injection ──
 
+  // ── Inline Panel ──
+
+  function createPanel(card, reviewData) {
+    // Remove existing panel on this card
+    const old = card.querySelector('.rrai-panel');
+    if (old) old.remove();
+
+    const panel = document.createElement('div');
+    panel.className = 'rrai-panel';
+    panel.innerHTML = `
+      <div class="rrai-panel-header">
+        <span>✨ Review Reply AI</span>
+        <button class="rrai-panel-close" title="Close">×</button>
+      </div>
+      <div class="rrai-panel-body">
+        <div class="rrai-panel-loading">
+          <div class="rrai-spinner"></div>
+          <span>Generating replies…</span>
+        </div>
+      </div>
+      <div class="rrai-panel-footer">
+        <span class="rrai-usage-text">…</span>
+        <a href="https://review-reply.kando1.com" target="_blank">review-reply.kando1.com</a>
+      </div>
+    `;
+
+    // Close button
+    panel.querySelector('.rrai-panel-close').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      panel.remove();
+    });
+
+    card.appendChild(panel);
+
+    // Load usage
+    chrome.runtime.sendMessage({ type: 'GET_USAGE' }, (usage) => {
+      if (usage) {
+        const remaining = Math.max(0, usage.limit - usage.count);
+        const usageEl = panel.querySelector('.rrai-usage-text');
+        if (usageEl) usageEl.textContent = `${remaining}/${usage.limit} free replies remaining`;
+      }
+    });
+
+    // Request generation
+    chrome.runtime.sendMessage({ type: 'REQUEST_GENERATE', payload: reviewData }, (result) => {
+      const body = panel.querySelector('.rrai-panel-body');
+      if (!body) return; // panel was closed
+
+      if (chrome.runtime.lastError || !result) {
+        body.innerHTML = '<div class="rrai-panel-error">Connection error. Click AI Reply to retry.</div>';
+        return;
+      }
+
+      if (result.error === 'limit_reached') {
+        body.innerHTML = `
+          <div class="rrai-panel-limit">
+            <div style="font-size:24px;margin-bottom:8px">🔒</div>
+            <strong>Free Limit Reached</strong>
+            <p style="font-size:13px;color:#666;margin-top:4px">${result.message || ''}</p>
+            <a href="https://review-reply.kando1.com/#pricing" target="_blank">Upgrade to Pro →</a>
+          </div>`;
+        return;
+      }
+
+      if (!result.success) {
+        body.innerHTML = '<div class="rrai-panel-error">Failed to generate replies. Click AI Reply to retry.</div>';
+        return;
+      }
+
+      // Update usage
+      if (result.usage) {
+        const remaining = Math.max(0, result.usage.limit - result.usage.count);
+        const usageEl = panel.querySelector('.rrai-usage-text');
+        if (usageEl) usageEl.textContent = `${remaining}/${result.usage.limit} free replies remaining`;
+      }
+
+      // Render replies
+      const tones = ['Professional', 'Friendly', 'Empathetic'];
+      const toneClasses = ['professional', 'friendly', 'empathetic'];
+      const toneIcons = ['💼', '😊', '💙'];
+
+      body.innerHTML = result.replies.map((r, i) => `
+        <div class="rrai-reply-card">
+          <div class="rrai-reply-header">
+            <span class="rrai-tone-badge ${toneClasses[i]}">${toneIcons[i]} ${tones[i]}</span>
+            <button class="rrai-copy-btn" data-reply-index="${i}">📋 Copy</button>
+          </div>
+          <p class="rrai-reply-text">${escapeHtml(r.reply || r.error || '')}</p>
+        </div>
+      `).join('');
+
+      // Copy buttons
+      body.querySelectorAll('.rrai-copy-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = parseInt(btn.dataset.replyIndex);
+          const text = result.replies[idx]?.reply || '';
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          btn.textContent = '✅ Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+        });
+      });
+    });
+
+    return panel;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
   function createAIReplyButton(reviewData) {
     const btn = document.createElement('button');
     btn.className = BUTTON_CLASS;
@@ -137,14 +263,9 @@
       e.preventDefault();
       e.stopPropagation();
 
-      // Clear old result and store new review data for popup
-      chrome.storage.local.set({ currentReview: reviewData, lastResult: null }, () => {
-        // Send message to background to trigger generation
-        chrome.runtime.sendMessage({
-          type: 'GENERATE_REPLY',
-          payload: reviewData,
-        });
-      });
+      // Find the parent review card and show inline panel
+      const card = btn.closest('[' + PROCESSED_ATTR + ']') || btn.parentElement;
+      createPanel(card, reviewData);
     });
 
     return btn;
