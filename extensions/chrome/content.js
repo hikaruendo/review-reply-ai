@@ -157,6 +157,16 @@
     const reviewText = getReviewText(card);
     if (!reviewText) return; // Skip cards without review text
 
+    // Check if button already exists in this card OR any ancestor
+    if (card.querySelector('.' + BUTTON_CLASS)) return;
+    if (card.closest && card.closest('.' + BUTTON_CLASS.replace(/\s/g, '.'))) return;
+    // Check if any ancestor already has our button (nested selector match)
+    let ancestor = card.parentElement;
+    while (ancestor) {
+      if (ancestor.querySelector && ancestor.getAttribute(PROCESSED_ATTR) && ancestor.querySelector('.' + BUTTON_CLASS)) return;
+      ancestor = ancestor.parentElement;
+    }
+
     const reviewData = {
       review: reviewText,
       rating: getStarRating(card),
@@ -167,9 +177,6 @@
     };
 
     const btn = createAIReplyButton(reviewData);
-
-    // Check if button already exists in this card
-    if (card.querySelector('.' + BUTTON_CLASS)) return;
 
     // Try to insert near the native Reply button
     let inserted = false;
@@ -192,11 +199,24 @@
   }
 
   function scanForReviews() {
+    // Track all cards we've touched this scan to avoid duplicate buttons
+    const processed = new Set();
+
     // Method 1: Try known selectors
     for (const selector of REVIEW_CARD_SELECTORS) {
       try {
         const cards = document.querySelectorAll(selector);
-        cards.forEach(processReviewCard);
+        cards.forEach(card => {
+          // Skip if this element or a descendant/ancestor is already processed this scan
+          if (processed.has(card)) return;
+          let dominated = false;
+          for (const prev of processed) {
+            if (prev.contains(card) || card.contains(prev)) { dominated = true; break; }
+          }
+          if (dominated) return;
+          processed.add(card);
+          processReviewCard(card);
+        });
       } catch (e) { /* invalid selector in some contexts */ }
     }
 
