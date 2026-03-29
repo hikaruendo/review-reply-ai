@@ -47,40 +47,44 @@ async function generateReplies(reviewData) {
     };
   }
 
-  const tones = ['professional', 'friendly', 'empathetic'];
+  const tones = ['Professional', 'Friendly', 'Empathetic'];
   const results = [];
 
-  for (const tone of tones) {
-    try {
-      const response = await fetch(API_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reviewText: reviewData.review,
-          industry: reviewData.industry || 'restaurant',
-          tone: tone,
-          starRating: reviewData.rating || 3,
-        }),
-      });
+  try {
+    // API returns 3 reply variants in one call
+    const response = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reviewText: reviewData.review,
+        industry: reviewData.industry || 'Restaurant',
+        tone: 'Professional',
+        starRating: reviewData.rating || 3,
+      }),
+    });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`API error ${response.status}: ${errorText}`);
-      }
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`API error ${response.status}: ${errorText}`);
+    }
 
-      const data = await response.json();
-      // API returns { replies: [{ title, reply }, ...] } — pick the first
-      const replyText = data.replies?.[0]?.reply || data.reply || data.message || '';
+    const data = await response.json();
+    const apiReplies = data.replies || [];
+
+    // Map API's 3 replies to our tone labels
+    for (let i = 0; i < 3; i++) {
+      const tone = tones[i] || 'Professional';
+      const r = apiReplies[i];
       results.push({
         tone,
-        reply: replyText,
+        title: r?.title || tone,
+        reply: r?.reply || '',
       });
-    } catch (err) {
-      results.push({
-        tone,
-        reply: '',
-        error: err.message,
-      });
+    }
+  } catch (err) {
+    // If API fails, return 3 error entries
+    for (const tone of tones) {
+      results.push({ tone, reply: '', error: err.message });
     }
   }
 
