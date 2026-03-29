@@ -173,6 +173,14 @@ export async function generateReviewReplies(input: ReviewGenerationInput) {
     messages: [
       {
         role: "user",
+        content: "Review text: とても良いサービスでした\nIndustry: General\nStar rating: 5/5\nTone: Professional"
+      },
+      {
+        role: "assistant",
+        content: '{"replies":[{"title":"ありがとうございます","reply":"嬉しいです！ぜひまたお越しください。"},{"title":"励みになります","reply":"ありがとうございます。そう言っていただけると励みになります。"},{"title":"感謝です","reply":"嬉しいお言葉、ありがとうございます。またお待ちしています。"}]}'
+      },
+      {
+        role: "user",
         content: buildPrompt(input)
       }
     ]
