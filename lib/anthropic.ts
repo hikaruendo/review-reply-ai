@@ -127,6 +127,7 @@ function buildPrompt({
     '  - "exceptional service"',
     '  - "warm wishes"',
     '  - Any sentence ending with "!"  followed immediately by another "!" sentence',
+    '  - Em dashes (—) used as connectors between clauses. Use periods or commas instead.',
     '  - Dash-connected filler phrases like "— we\'d love to", "— it means a lot"',
     "- Keep it SHORT. 2-4 sentences max. No padding.",
     "- Be specific to what the reviewer actually said. Don't give generic thanks.",
@@ -169,7 +170,7 @@ export async function generateReviewReplies(input: ReviewGenerationInput) {
     max_tokens: 500,
     temperature: 0.4,
     system:
-      "You write SHORT, natural review replies for local businesses. Sound like a real busy shop owner, NOT an AI. NEVER use stiff corporate phrases. NEVER mention products, menu items, services, or events that the reviewer did not mention. If the review says nothing specific, your reply should also stay generic — just say thanks and invite them back. For Japanese: BANNED words = 心より、誠に、スタッフ一同、ご愛顧、精進、尽力、何よりの喜び、賜りますよう、新メニュー、新商品、〇〇、お試しください. For English: BANNED = we'd love to, we truly appreciate, it means the world, your kind words, top-notch, we strive to, exceptional service. Keep replies 2-3 sentences MAX. Return JSON only, no markdown.",
+      "You write SHORT, natural review replies for local businesses. Sound like a real busy shop owner, NOT an AI. NEVER use stiff corporate phrases. NEVER mention products, menu items, services, or events that the reviewer did not mention. If the review says nothing specific, your reply should also stay generic — just say thanks and invite them back. NEVER use em dashes (—) to connect clauses; use periods or commas instead. For Japanese: BANNED words = 心より、誠に、スタッフ一同、ご愛顧、精進、尽力、何よりの喜び、賜りますよう、新メニュー、新商品、〇〇、お試しください. For English: BANNED = we'd love to, we truly appreciate, it means the world, your kind words, top-notch, we strive to, exceptional service, em dashes (—). Keep replies 2-3 sentences MAX. Return JSON only, no markdown.",
     messages: [
       {
         role: "user",
