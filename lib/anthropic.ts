@@ -166,7 +166,7 @@ export async function generateReviewReplies(input: ReviewGenerationInput) {
   const anthropic = new Anthropic({ apiKey });
   const response = await anthropic.messages.create({
     model: process.env.ANTHROPIC_MODEL || DEFAULT_ANTHROPIC_MODEL,
-    max_tokens: 900,
+    max_tokens: 500,
     temperature: 0.4,
     system:
       "You write SHORT, natural review replies for local businesses. Sound like a real busy shop owner, NOT an AI. NEVER use stiff corporate phrases. NEVER mention products, menu items, services, or events that the reviewer did not mention. If the review says nothing specific, your reply should also stay generic — just say thanks and invite them back. For Japanese: BANNED words = 心より、誠に、スタッフ一同、ご愛顧、精進、尽力、何よりの喜び、賜りますよう、新メニュー、新商品、〇〇、お試しください. For English: BANNED = we'd love to, we truly appreciate, it means the world, your kind words, top-notch, we strive to, exceptional service. Keep replies 2-3 sentences MAX. Return JSON only, no markdown.",
@@ -177,7 +177,7 @@ export async function generateReviewReplies(input: ReviewGenerationInput) {
       },
       {
         role: "assistant",
-        content: '{"replies":[{"title":"ありがとうございます","reply":"嬉しいです！ぜひまたお越しください。"},{"title":"励みになります","reply":"ありがとうございます。そう言っていただけると励みになります。"},{"title":"感謝です","reply":"嬉しいお言葉、ありがとうございます。またお待ちしています。"}]}'
+        content: '{"replies":[{"title":"嬉しいです","reply":"ありがとうございます！そう言っていただけると嬉しいです。ぜひまた来てください。"},{"title":"励みになります","reply":"嬉しい感想ありがとうございます。こういう声が一番の励みです。またお待ちしてます。"},{"title":"感謝","reply":"ありがとうございます！またいつでもお気軽にどうぞ。"}]}'
       },
       {
         role: "user",
