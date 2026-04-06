@@ -173,38 +173,14 @@
 
   // ── Init ──
 
-  async function init() {
+  function init() {
     // Load usage
     chrome.runtime.sendMessage({ type: 'GET_USAGE' }, (usage) => {
       if (usage) updateUsage(usage);
     });
 
-    // Check if there's a pending review from content script click
-    const data = await chrome.storage.local.get(['currentReview', 'lastResult']);
-
-    if (data.currentReview) {
-      const reviewData = data.currentReview;
-      // Always trigger fresh generation on popup open
-      triggerGeneration(reviewData);
-    } else {
-      showOnly('emptyState');
-    }
+    showOnly('emptyState');
   }
-
-  // Listen for results from background
-  chrome.runtime.onMessage.addListener((msg) => {
-    if (msg.type === 'REPLY_RESULT') {
-      const result = msg.payload;
-      if (result.error === 'limit_reached') {
-        showLimitReached(result.message, result.usage);
-      } else if (result.success) {
-        if (result.reviewData) showReview(result.reviewData);
-        showReplies(result);
-      } else {
-        showError('Failed to generate replies.');
-      }
-    }
-  });
 
   init();
 })();

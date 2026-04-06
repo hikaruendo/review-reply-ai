@@ -4,7 +4,7 @@ Tired of staring at customer reviews, struggling to write the perfect reply? Rev
 
 ✨ KEY FEATURES
 
-• One-Click Replies — Click the AI Reply button on any Google review to generate 3 unique reply options
+• One-Click Replies — Click the AI Reply button on a Google Maps or Google Business Profile review to generate 3 unique reply options
 • No Fabrication — Replies reference the actual review content. No made-up details, no hallucinated facts
 • Not Template-y — Each reply sounds natural and human, not like a copy-paste template
 • Multi-Language — Automatically replies in the same language as the review (English, Japanese, Spanish, French, and more)
@@ -26,7 +26,7 @@ Tired of staring at customer reviews, struggling to write the perfect reply? Rev
 
 🔒 PRIVACY
 
-We only read the review text you click on. No browsing data is collected, no personal information is stored. Your reviews stay yours.
+We only read the review text after you click the AI Reply button on a review. We do not store review text or reviewer identity in extension storage, and no general browsing data is collected.
 
 Privacy Policy: https://review-reply.kando1.com/en/privacy
 

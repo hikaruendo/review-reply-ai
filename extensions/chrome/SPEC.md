@@ -7,7 +7,7 @@ Add an "AI Reply" button directly inside Google Business Profile (GBP) review ma
 1. Business owner opens GBP review management (business.google.com or Google Maps > Manage reviews)
 2. Extension detects review cards on the page
 3. Each review card gets an "AI Reply" button injected next to the existing "Reply" button
-4. Click "AI Reply" → extension reads the review text, star rating, and business name
+4. Click "AI Reply" → extension reads the selected review text and rating at click time
 5. Popup shows 3 AI-generated reply options (Professional / Friendly / Empathetic)
 6. User clicks "Copy" on preferred reply → clipboard
 7. User pastes into Google's native reply box
@@ -18,7 +18,7 @@ Add an "AI Reply" button directly inside Google Business Profile (GBP) review ma
 - Detects GBP review pages (URL pattern: `business.google.com/*` and Google Maps business management)
 - Uses MutationObserver to detect dynamically loaded review cards
 - Injects "AI Reply" button into each review card
-- Extracts: review text, star rating, reviewer name, business name
+- Reads only the selected review text and rating when the user clicks the injected button
 - Communicates with popup/background via Chrome messaging
 
 ### Popup (`popup.html` + `popup.js`)
@@ -27,7 +27,7 @@ Add an "AI Reply" button directly inside Google Business Profile (GBP) review ma
 - Shows 3 generated reply options
 - "Copy" button for each reply
 - Loading state while API call is in progress
-- Free tier: 5 uses/month (tracked in chrome.storage.local)
+- Free tier: 10 uses/month (tracked in chrome.storage.local)
 - Pro badge / upgrade CTA
 
 ### Background Script (`background.js`)
@@ -38,8 +38,8 @@ Add an "AI Reply" button directly inside Google Business Profile (GBP) review ma
 
 ### Manifest (`manifest.json`)
 - Manifest V3
-- Permissions: `activeTab`, `storage`, `clipboardWrite`
-- Host permissions: `*://business.google.com/*`, `*://www.google.com/maps/*`
+- Permissions: `storage`, `clipboardWrite`
+- Host permissions: `*://business.google.com/*`, `*://www.google.com/maps/*`, `https://review-reply.kando1.com/*`
 - Content scripts match: GBP URLs
 
 ## UI Design
@@ -49,7 +49,7 @@ Add an "AI Reply" button directly inside Google Business Profile (GBP) review ma
 - Width: 400px, auto-height
 
 ## Usage Limits
-- Free: 5 generations/month (stored locally)
+- Free: 10 generations/month (stored locally)
 - Pro: Unlimited (validated via API key or Supabase auth token)
 - Show remaining count in popup footer
 

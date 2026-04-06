@@ -23,12 +23,12 @@
     // Newer Maps UI
     'div[data-expandable-section]',
     'div.fontBodyMedium[tabindex="-1"]',
-    // Google Search "クチコミに返信" dialog — review items inside the panel
+    // Review items inside popup/dialog variants
     'div[data-review-id][jscontroller]',
     'div[jscontroller] div[data-star-rating]',
-    // Google Search review reply panel — each review block
+    // Review panel block variants
     'c-wiz[data-review-id]',
-    // Google Search Business Panel — review cards in popup
+    // Additional popup review card variants
     'div[jsname] div[data-encoded-review-id]',
     'div[data-review-source]',
   ];
@@ -39,7 +39,7 @@
     'button[aria-label*="返信"]',
     'a[aria-label*="Reply"]',
     'span[role="button"]',
-    // Google Search reply dialog buttons
+    // Additional dialog button variants
     'button[jsname]',
   ];
 
@@ -71,21 +71,6 @@
     return paragraphs.length > 0 ? paragraphs[0].textContent.trim() : '';
   }
 
-  function getReviewerName(card) {
-    const nameEl = card.querySelector('[data-reviewer-name], .reviewer-name, .d4r55, a[href*="/contrib/"]');
-    return nameEl ? nameEl.textContent.trim() : '';
-  }
-
-  function getBusinessName() {
-    // business.google.com – title often contains business name
-    const titleEl = document.querySelector('[data-business-name], .business-name, h1');
-    if (titleEl) return titleEl.textContent.trim();
-    // URL-based extraction
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) return ogTitle.content;
-    return document.title.replace(/ - Google.*$/, '').trim();
-  }
-
   function detectIndustry() {
     // Try to find Google's business category text on the page
     const categoryEls = document.querySelectorAll(
@@ -111,18 +96,6 @@
       if (text.includes(keyword)) return industry;
     }
     return 'General';
-  }
-
-  function detectLanguage(text) {
-    if (!text) return 'en';
-    // Simple heuristic: Japanese / Korean / Chinese chars
-    if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(text)) return 'ja';
-    if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
-    if (/[\u0E00-\u0E7F]/.test(text)) return 'th';
-    if (/[àâäéèêëïîôùûüÿçœæ]/i.test(text)) return 'fr';
-    if (/[äöüß]/i.test(text)) return 'de';
-    if (/[áéíóúñ¿¡]/i.test(text)) return 'es';
-    return 'en';
   }
 
   // ── Button injection ──
@@ -253,7 +226,7 @@
     return div.innerHTML;
   }
 
-  function createAIReplyButton(reviewData) {
+  function createAIReplyButton(card) {
     const btn = document.createElement('button');
     btn.className = BUTTON_CLASS;
     btn.textContent = 'AI Reply ✨';
@@ -263,9 +236,20 @@
       e.preventDefault();
       e.stopPropagation();
 
-      // Find the parent review card and show inline panel
-      const card = btn.closest('[' + PROCESSED_ATTR + ']') || btn.parentElement;
-      createPanel(card, reviewData);
+      const currentCard = btn.closest('[' + PROCESSED_ATTR + ']') || card || btn.parentElement;
+      const reviewText = getReviewText(currentCard);
+
+      if (!reviewText) {
+        return;
+      }
+
+      const reviewData = {
+        review: reviewText,
+        rating: getStarRating(currentCard),
+        industry: detectIndustry(),
+      };
+
+      createPanel(currentCard, reviewData);
     });
 
     return btn;
@@ -280,9 +264,6 @@
     }
     card.setAttribute(PROCESSED_ATTR, 'true');
 
-    const reviewText = getReviewText(card);
-    if (!reviewText) return; // Skip cards without review text
-
     // Check if button already exists in this card OR any ancestor
     if (card.querySelector('.' + BUTTON_CLASS)) return;
     if (card.closest && card.closest('.' + BUTTON_CLASS.replace(/\s/g, '.'))) return;
@@ -293,16 +274,20 @@
       ancestor = ancestor.parentElement;
     }
 
-    const reviewData = {
-      review: reviewText,
-      rating: getStarRating(card),
-      reviewerName: getReviewerName(card),
-      businessName: getBusinessName(),
-      language: detectLanguage(reviewText),
-      industry: detectIndustry(),
-    };
+    const hasReplyButton = REPLY_BUTTON_SELECTORS.some((sel) => {
+      try {
+        return Boolean(card.querySelector(sel));
+      } catch {
+        return false;
+      }
+    });
+    const hasStars = Boolean(
+      card.querySelector('[aria-label*="星"], [aria-label*="star"], [aria-label*="out of"], img[src*="star"]')
+    );
 
-    const btn = createAIReplyButton(reviewData);
+    if (!hasReplyButton && !hasStars) return;
+
+    const btn = createAIReplyButton(card);
 
     // Try to insert near the native Reply button
     let inserted = false;
@@ -346,8 +331,8 @@
       } catch (e) { /* invalid selector in some contexts */ }
     }
 
-    // Method 2: Heuristic — find any container with star rating + text near a reply/返信 button
-    // This handles Google Search review popups
+    // Method 2: Heuristic — find any container with star rating near a reply/返信 button
+    // This helps with popup/dialog variants in Google Maps and GBP
     const replyButtons = document.querySelectorAll(
       'button[aria-label*="返信"], button[aria-label*="Reply"], button:not([class])');
     replyButtons.forEach(btn => {
@@ -380,16 +365,6 @@
       // Debounce scanning
       clearTimeout(observer._timer);
       observer._timer = setTimeout(scanForReviews, 500);
-    }
-  });
-
-  // ── Listen for messages from popup/background ──
-  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg.type === 'GET_REVIEW_DATA') {
-      chrome.storage.local.get('currentReview', (data) => {
-        sendResponse(data.currentReview || null);
-      });
-      return true;
     }
   });
 

@@ -105,11 +105,8 @@ async function generateReplies(reviewData) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'GENERATE_REPLY') {
     generateReplies(msg.payload).then((result) => {
-      // Store result for popup to read
-      chrome.storage.local.set({ lastResult: result });
-      // Also try to send to popup directly
       chrome.runtime.sendMessage({ type: 'REPLY_RESULT', payload: result }).catch(() => {
-        // Popup might not be open yet, that's fine — data is in storage
+        // Popup might not be open, that's fine.
       });
     });
     // Don't block

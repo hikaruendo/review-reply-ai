@@ -97,7 +97,6 @@ zip -r ../review-reply-ai.zip . -x ".*" "store/*" "node_modules/*"
 
 | Permission | 種類 | 審査リスク | 備考 |
 |-----------|------|-----------|------|
-| `activeTab` | permission | ✅ 低リスク | ユーザーアクションで発動。推奨される安全なパーミッション |
 | `storage` | permission | ✅ 低リスク | 警告なし。設定保存に必要 |
 | `clipboardWrite` | permission | ✅ 低リスク | コピー機能に必要。明確な用途 |
 
@@ -106,16 +105,14 @@ zip -r ../review-reply-ai.zip . -x ".*" "store/*" "node_modules/*"
 | Host Permission | 審査リスク | 備考 |
 |----------------|-----------|------|
 | `*://business.google.com/*` | ⚠️ 中程度 | 特定サイト限定のため `<all_urls>` より軽い |
-| `*://www.google.com/*` | ⚠️ 中〜高 | google.com 全体は範囲が広い。可能なら絞り込み推奨 |
+| `*://www.google.com/maps/*` | ⚠️ 中程度 | Google Maps のレビュー画面に限定。`google.com/*` より説明しやすい |
 | `https://review-reply.kando1.com/*` | ✅ 低リスク | 自社APIへの接続。問題なし |
 
 ### ⚠️ 審査対策アクション
-- [ ] **`*://www.google.com/*` の必要性を再検討**
-  - Google Maps/Search のレビュー表示ページでのみ使う場合、より具体的なパスに絞れるか確認
-  - 例: `*://www.google.com/maps/*` に限定できるなら審査が早くなる可能性
-  - ただし Google のURL構造が変わりうるため、トレードオフを評価
+- [x] `google.com` 側の権限は `*://www.google.com/maps/*` に限定
+  - Google Maps レビュー画面にだけコンテンツスクリプトを注入する
+  - `google.com/*` のような広い注入範囲は避ける
 - [ ] Privacy practices タブで各パーミッションの正当性を明記
-  - `activeTab`: ユーザーがクリックした時のみ現在のタブでレビューを読み取る
   - `storage`: ユーザー設定（言語、トーン）をローカルに保存
   - `clipboardWrite`: 生成された返信をクリップボードにコピー
   - `host_permissions`: Google Business Profile / Google Maps のレビューページでコンテンツスクリプトを実行するため
