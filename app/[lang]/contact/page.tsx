@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageAlternates } from "@/lib/alternates";
 import { type Locale } from "@/lib/i18n/dictionaries";
-
-export const metadata: Metadata = {
-  title: "お問い合わせ | Contact",
-};
 
 type ContactPageProps = {
   params: Promise<{ lang: Locale }>;
 };
+
+export async function generateMetadata({ params }: ContactPageProps): Promise<Metadata> {
+  const { lang } = await params;
+
+  return {
+    title: lang === "ja" ? "お問い合わせ" : "Contact",
+    alternates: pageAlternates(lang, "/contact"),
+  };
+}
 
 export default async function ContactPage({ params }: ContactPageProps) {
   const { lang } = await params;
