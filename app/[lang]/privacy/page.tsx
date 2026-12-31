@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageAlternates } from "@/lib/alternates";
 import { type Locale } from "@/lib/i18n/dictionaries";
-
-export const metadata: Metadata = {
-  title: "プライバシーポリシー | Privacy Policy",
-};
 
 type PrivacyPageProps = {
   params: Promise<{ lang: Locale }>;
 };
+
+export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
+  const { lang } = await params;
+
+  return {
+    title: lang === "ja" ? "プライバシーポリシー" : "Privacy Policy",
+    alternates: pageAlternates(lang, "/privacy"),
+  };
+}
 
 export default async function PrivacyPage({ params }: PrivacyPageProps) {
   const { lang } = await params;

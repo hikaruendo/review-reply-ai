@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageAlternates } from "@/lib/alternates";
 import { type Locale } from "@/lib/i18n/dictionaries";
-
-export const metadata: Metadata = {
-  title: "利用規約 | Terms of Service",
-};
 
 type TermsPageProps = {
   params: Promise<{ lang: Locale }>;
 };
+
+export async function generateMetadata({ params }: TermsPageProps): Promise<Metadata> {
+  const { lang } = await params;
+
+  return {
+    title: lang === "ja" ? "利用規約" : "Terms of Service",
+    alternates: pageAlternates(lang, "/terms"),
+  };
+}
 
 export default async function TermsPage({ params }: TermsPageProps) {
   const { lang } = await params;
