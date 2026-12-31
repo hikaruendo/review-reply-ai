@@ -107,11 +107,6 @@ export default async function SEOPage({ params }: Props) {
       price: "0",
       priceCurrency: "USD",
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.8",
-      ratingCount: "127",
-    },
   };
 
   return (
